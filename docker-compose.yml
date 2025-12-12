@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  otp-manager:
+    image: python:3.11
+    container_name: otp-manager
+    working_dir: /app
+    volumes:
+      - .:/app
+      - ./data:/app/data
+      - ./certs:/app/certs
+    ports:
+      - "5000:5000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_PATH=/app/data/otp_tokens.db
+    command: >
+      bash -c "
+      apt-get update && 
+      apt-get install -y --no-install-recommends libsqlcipher-dev libssl-dev openssl && 
+      pip install --no-cache-dir -r requirements.txt && 
+      python app.py
+      "
+    restart: unless-stopped
+    networks:
+      - otp-network
+
+networks:
+  otp-network:
+    driver: bridge

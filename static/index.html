@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tokens OTP</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <h1>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Gerenciador OTP
+            </h1>
+            <p class="subtitle">Acesse sua conta para gerenciar seus tokens</p>
+            <form id="login-form">
+                <input type="text" id="username-input" placeholder="Usuário (apenas letras minúsculas)" required autofocus>
+                <input type="password" id="password-input" placeholder="Senha" required>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3"/>
+                    </svg>
+                    Entrar
+                </button>
+            </form>
+            <div id="login-error" class="error-message"></div>
+            <p class="hint">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display: inline; vertical-align: middle;">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4M12 8h.01" stroke="white" stroke-width="2" fill="none"/>
+                </svg>
+                Primeiro acesso? Digite um usuário novo e sua senha para criar a conta
+            </p>
+        </div>
+    </div>
+
+    <!-- Dashboard Principal -->
+    <div id="dashboard-screen" class="screen">
+        <div class="header">
+            <div class="header-top">
+                <div class="header-title-row">
+                    <h1>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        Meus Tokens
+                    </h1>
+                    <label class="toggle-switch" title="Auto-atualizar">
+                        <input type="checkbox" id="auto-update-toggle">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Auto</span>
+                    </label>
+                </div>
+                <div class="search-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="search-input" class="search-input" placeholder="Pesquisar..." autocomplete="off">
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="add-manual-btn" class="btn btn-primary btn-sm">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Adicionar
+                </button>
+                <div class="action-group">
+                    <button id="camera-btn" class="btn btn-secondary btn-sm" title="Câmera">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                        <span class="btn-text">Câmera</span>
+                    </button>
+                    <button id="upload-btn" class="btn btn-secondary btn-sm" title="Upload">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                        </svg>
+                        <span class="btn-text">Upload</span>
+                    </button>
+                    <button id="paste-btn" class="btn btn-secondary btn-sm" title="Colar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                        </svg>
+                        <span class="btn-text">Colar</span>
+                    </button>
+                </div>
+                <button id="refresh-btn" class="btn btn-ghost btn-icon" title="Atualizar" aria-label="Atualizar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                </button>
+                <button id="export-btn" class="btn btn-ghost btn-icon" title="Exportar" aria-label="Exportar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                </button>
+                <button id="import-btn" class="btn btn-ghost btn-icon" title="Importar" aria-label="Importar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                </button>
+                <button id="change-password-btn" class="btn btn-ghost btn-icon" title="Alterar Senha" aria-label="Alterar Senha">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </button>
+                <button id="logout-btn" class="btn btn-danger btn-sm">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+                    </svg>
+                    Sair
+                </button>
+            </div>
+        </div>
+
+        <div id="tokens-container" class="tokens-container">
+            <div id="empty-state" class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <p>Nenhum token cadastrado</p>
+                <p class="hint">Clique em "Adicionar" ou use as opções de QR Code para começar</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Adicionar Token Manual -->
+    <div id="add-token-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adicionar Token</h2>
+                <button class="close-btn" aria-label="Fechar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="add-token-form">
+                <input type="text" id="token-name" placeholder="Nome da aplicação (ex: Google, GitHub)" required autocomplete="off">
+                <input type="text" id="token-secret" placeholder="Chave secreta" required autocomplete="off">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </div>
+            </form>
+            <div class="error-message" id="add-token-error"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Token -->
+    <div id="edit-token-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Token</h2>
+                <button class="close-btn" aria-label="Fechar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="edit-token-form">
+                <input type="hidden" id="edit-token-id">
+                <input type="text" id="edit-token-name" placeholder="Nome da aplicação" required autocomplete="off">
+                <input type="text" id="edit-token-secret" placeholder="Chave secreta" required autocomplete="off">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+            <div class="error-message" id="edit-token-error"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Câmera -->
+    <div id="camera-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle;">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    Ler QR Code pela Câmera
+                </h2>
+                <button class="close-btn" aria-label="Fechar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="qr-scanner-container">
+                <video id="qr-video" autoplay></video>
+                <canvas id="qr-canvas" style="display: none;"></canvas>
+                <div id="qr-result" class="qr-result"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="close-camera-btn">Fechar</button>
+            </div>
+            <div class="error-message" id="qr-error"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Upload -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                    Upload de QR Code
+                </h2>
+                <button class="close-btn" aria-label="Fechar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="upload-area">
+                <input type="file" id="qr-file-input" accept="image/*" style="display: none;">
+                <div id="upload-drop-zone" class="drop-zone">
+                    <p>📁 Arraste uma imagem aqui ou clique para selecionar</p>
+                </div>
+                <div id="upload-preview" style="display: none;">
+                    <img id="upload-image" style="max-width: 100%; max-height: 300px; margin-top: 10px;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="close-upload-btn">Fechar</button>
+            </div>
+            <div class="error-message" id="upload-error"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Colar -->
+    <div id="paste-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle;">
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                    </svg>
+                    Colar QR Code
+                </h2>
+                <button class="close-btn" aria-label="Fechar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="paste-area">
+                <p>Cole uma imagem de QR code (Ctrl+V / Cmd+V):</p>
+                <canvas id="paste-canvas" style="border: 2px dashed #ccc; width: 100%; max-height: 300px; cursor: pointer; display: none;"></canvas>
+                <div id="paste-placeholder" style="border: 2px dashed #ccc; padding: 40px; text-align: center; color: #999;">
+                    Cole uma imagem aqui (Ctrl+V)
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="close-paste-btn">Fechar</button>
+            </div>
+            <div class="error-message" id="paste-error"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Importar Tokens -->
+    <div id="import-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    Importar Tokens
+                </h2>
+                <button class="close-btn" aria-label="Fechar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="import-area">
+                <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                <div id="import-drop-zone" class="drop-zone">
+                    <p>📄 Arraste um arquivo JSON aqui ou clique para selecionar</p>
+                </div>
+                <div id="import-preview" style="display: none; margin-top: 20px;">
+                    <p><strong>Tokens a importar:</strong></p>
+                    <pre id="import-preview-content" style="background: #f5f5f5; padding: 10px; border-radius: 5px; overflow-y: auto; max-height: 300px;"></pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="close-import-btn">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirm-import-btn" style="display: none;">Importar</button>
+            </div>
+            <div class="error-message" id="import-error"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Trocar Senha -->
+    <div id="change-password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle;">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Alterar Senha
+                </h2>
+                <button class="close-btn" aria-label="Fechar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="change-password-form">
+                <input type="password" id="current-password" placeholder="Senha atual" required autocomplete="off">
+                <input type="password" id="new-password" placeholder="Nova senha (mín. 8 caracteres)" required autocomplete="off">
+                <input type="password" id="confirm-password" placeholder="Confirme a nova senha" required autocomplete="off">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Alterar Senha</button>
+                </div>
+            </form>
+            <div class="error-message" id="change-password-error"></div>
+            <div class="success-message" id="change-password-success"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="/script.js"></script>
+</body>
+</html>
